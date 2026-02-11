@@ -16,8 +16,8 @@ public class FlickerConstants {
     }
 
     public static class Physics {
-        public static final Double maxLimit = 0.25;
-        public static final Double minLimit = 0.0;
+        public static final Double maxLimit = 0.5;
+        public static final Double minLimit = 0.25;
 
 
     }

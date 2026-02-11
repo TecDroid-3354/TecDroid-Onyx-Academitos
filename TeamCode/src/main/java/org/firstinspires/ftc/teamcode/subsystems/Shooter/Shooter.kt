@@ -44,7 +44,7 @@ class Shooter(
 
     private fun shoot() {
         motor.mode = DcMotor.RunMode.RUN_USING_ENCODERS
-        motor.setVelocity(20000.0, AngleUnit.DEGREES)
+        motor.setVelocity(200000.0, AngleUnit.DEGREES)
     }
 
     fun shootCMD() : Command {

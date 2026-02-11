@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
@@ -15,7 +14,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.commands.AlignToAprilTagCMD;
 import org.firstinspires.ftc.teamcode.commands.JoystickCmd;
 import org.firstinspires.ftc.teamcode.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Flicker.Flicker;
@@ -23,9 +21,6 @@ import org.firstinspires.ftc.teamcode.subsystems.Hood.Hood;
 import org.firstinspires.ftc.teamcode.subsystems.Indexer.Indexer;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain.Mecanum;
-import org.firstinspires.ftc.teamcode.utils.Distance;
-import org.firstinspires.ftc.teamcode.vision.Limelight;
-
 
 // Personally, I chose to run my code using a command-based Op Mode since it works better for me
 // In a regular LinearOpMode, processes are executed in a sequential workflow
@@ -46,12 +41,7 @@ public class CMDOpMode extends CommandOpMode {
     private Shooter shooter;
     private Hood hood;
     private IMU imu;
-    private Limelight limelight;
     private GamepadEx controller;
-    private int[] limelightIdFilter = new int[]{20, 24};
-
-
-    private AlignToAprilTagCMD alignToAprilTagCMD;
 
     @Override
     public void initialize() {
@@ -64,13 +54,6 @@ public class CMDOpMode extends CommandOpMode {
         );
 
         imu.initialize(new IMU.Parameters(revHubOrientation));
-
-        limelight = new Limelight(
-                hardwareMap,
-                telemetry,
-                () -> getHeading(AngleUnit.DEGREES));
-
-        limelight.start();
 
         // Initializing the mecanum & its default command
         mecanum = new Mecanum(hardwareMap, telemetry);
@@ -86,9 +69,7 @@ public class CMDOpMode extends CommandOpMode {
         indexer = new Indexer(hardwareMap);
         flicker = new Flicker(hardwareMap);
         shooter = new Shooter(hardwareMap, telemetry);
-        hood = new Hood(hardwareMap, limelight, () -> limelightIdFilter);
-
-        alignToAprilTagCMD = new AlignToAprilTagCMD(mecanum, () -> limelight.getClassifierTx(limelightIdFilter));
+        hood = new Hood(hardwareMap);
         configureButtonBindings();
     }
     public void configureButtonBindings() {
@@ -127,10 +108,6 @@ public class CMDOpMode extends CommandOpMode {
                                 new InstantCommand(() -> indexer.disable())
                         )
                 );
-
-        new Trigger(() -> controller.gamepad.right_trigger > 0.1)
-                .whileActiveContinuous(alignToAprilTagCMD);
-
     }
 
     public Double getHeading(AngleUnit angleUnit) {
@@ -144,11 +121,6 @@ public class CMDOpMode extends CommandOpMode {
             hood.setAngle(hood.getPosition() - 0.01);
         }
 
-        if (controller.gamepad.x) {
-            hood.adjustAngleAccordingDistance().schedule();
-        }
-
-        //telemetry.addData("robot heading", getHeading(AngleUnit.DEGREES));
         telemetry.addData("hood position", hood.getPosition());
     }
 
@@ -202,20 +174,6 @@ public class CMDOpMode extends CommandOpMode {
             telemetry.update();
 
             sleep(200);
-        }
-
-        switch (options[index]) {
-            case "BlueAlliance":
-                limelightIdFilter = new int[]{20};
-                break;
-
-            case "RedAlliance":
-                limelightIdFilter = new int[]{24};
-                break;
-
-            default:
-                limelightIdFilter = new int[]{20, 24};
-                break;
         }
 
     }
